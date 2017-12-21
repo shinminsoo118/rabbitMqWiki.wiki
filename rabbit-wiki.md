@@ -34,4 +34,12 @@ RabbitMQ는 AMQP를 구현하였기 때문에 Exchange Type이 미리 선언된 
 
 ![](https://mblogthumb-phinf.pstatic.net/20150714_208/tmondev_14368445821112aqdS_PNG/6.png?type=w2)
  
+#### Spring AMQP라이브러리
 
+```xml
+<dependency>
+    <groupId>org.springframework.amqp</groupId>
+    <artifactId>spring-rabbit</artifactId>
+    <version>1.3.9.RELEASE</version>
+</dependency>
+```
