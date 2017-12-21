@@ -201,3 +201,26 @@ RetryTemplate을 이용하여 재시도에 대한 설정을 하였다 하더라�
     </rabbit:listener-container>
 
 ```
+
+Recoverer와 retryTemplate을 Interceptor 객체로 만들어 listner container에 AOP Advice로 적용한다.
+
+```java
+
+public class ErrorRecoverer extends RejectAndDontRequeueRecoverer {
+ 
+    //Exception이 발생하면 recover 메소드가 호출된다.
+    @Override
+    public void recover(Message message, Throwable cause) {
+        //do Something
+    }
+}
+
+```
+
+위와 같이 RejectAndDontRequeueRecoverer를 상속받는 Recoverer를 구현하면 caller에 Exception을 전달할 때 Recoverer의 recover 메소드가 호출된다. 인자로 메시지와 예외를 받을 수 있기 때문에 예외 처리를 할 수 있으며, ReQueuing이 되지 않기 때문에 Queue에 메시지를 다시 쌓지 않는다.
+
+ 
+
+구현한 예제의 내용을 정리하면 다음과 같다. 
+
+Direct Exchange Type인 amq.direct exchange의 myQueue라는 이름이 Queue에 foo.bar라는 라우팅 키로 메시지를 생산하는 Producer와 그것을 처리하는 Consumer를 만들었다. 이 Consumer가 작업을 처리하는 도중 실패한다면 Exception이 발생하기까지 최대 5회의 반복을 가지며, 간격은 최초 0.5초로 시작하여 2의 배수로 간격이 길어지고 이 간격은 최대 20초로 작동한다. 발생한 Exception은 Recoverer가 가로채 예외 처리하며, 작업 중 예외가 발생한 메시지는 다시 Queue에 쌓이지 않는다.
