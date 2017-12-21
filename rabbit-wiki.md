@@ -43,3 +43,61 @@ RabbitMQ는 AMQP를 구현하였기 때문에 Exchange Type이 미리 선언된 
     <version>1.3.9.RELEASE</version>
 </dependency>
 ```
+
+##### Producer
+
+```java
+
+public class Producer {
+    public static void main(final String[] args) {
+        //RabbitMQ 연결
+    CachingConnectionFactory cf 
+    = new CachingConnectionFactory("127.0.0.1", 5672);
+    cf.setUsername("guest");
+    cf.setPassword("guest");
+ 
+    //메시지 보내기
+    RabbitTemplate template = new RabbitTemplate(cf);
+    template.setExchange("amq.direct");
+    template.setQueue("myQueue");
+    template.convertAndSend("foo.bar", "Hello, world!");
+    cf.destroy();
+    }
+}
+
+```
+
+설정
+```xml
+
+<!—- RabbitMQ 연결 설정 -->
+<rabbit:connection-factory 
+    id="rabbitConnectionFactory" 
+    host="127.0.0.1" port="5672" 
+    username="guest" password="guest"/>
+        
+<rabbit:admin connection-factory="rabbitConnectionFactory"/>
+ 
+<!—- Queue 등록 -->
+<rabbit:queue name="myQueue"/>
+    
+<!—- Queue 바인딩 -->
+<rabbit:direct-exchange name="amq.direct">
+    <rabbit:bindings>
+        <rabbit:binding key="foo.bar" queue="myQueue"/>
+    </rabbit:bindings>
+</rabbit:direct-exchange> 
+ 
+<!—- 메시지를 보내기 위한 template 설정 -->
+<rabbit:template 
+    id="rabbitTemplate" 
+    connection-factory="rabbitConnectionFactory" 
+    exchange="amq.direct" routing-key="foo.bar"/>
+    
+<!—- 메시지 리스너 설정 -->
+<rabbit:listener-container connection-factory="rabbitConnectionFactory">
+    <!—- 큐 myQueue 메시지는 bean id consumer의 method handleMessage가 처리한다 -->
+    <rabbit:listener queues="myQueue" ref="consumer" method="handleMessage"/>
+</rabbit:listener-container> 
+
+```
