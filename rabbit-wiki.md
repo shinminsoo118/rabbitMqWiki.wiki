@@ -32,6 +32,6 @@ RabbitMQ는 AMQP를 구현하였기 때문에 Exchange Type이 미리 선언된 
 
 외부연동 서버는 주문시스템에서 고객의 결제가 이루어지면 주문시스템으로부터 외부연동 서버로 파트너 사와 연동하여 핀 발급을 해달라는 요청을 받게 되고, 외부연동 서버는 이러한 요청이 들어올 때 대상 파트너 사에 전달할 주문정보들을 메세지로 만들어 RabbitMQ에 넣고 요청을 마무리한다. Consumer가 메세지를 꺼내 실제 파트너 사와 주문을 연동하여 핀을 발급 받으며 핀 발급이 완료되면 주문시스템에게 핀 번호를 전달하는 프로세스로 구현되어 있다. 이와 같이 구현하기 위해서 작업큐 모델이 적합하였다.
 
-https://mblogthumb-phinf.pstatic.net/20150714_208/tmondev_14368445821112aqdS_PNG/6.png?type=w2
+![](https://mblogthumb-phinf.pstatic.net/20150714_208/tmondev_14368445821112aqdS_PNG/6.png?type=w2)
  
 
